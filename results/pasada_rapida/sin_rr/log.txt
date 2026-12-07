@@ -1,0 +1,114 @@
+  registro 101: canal= MLII  latidos= 1862  por clase N,S,V,F = [1859, 3, 0, 0]
+  registro 106: canal= MLII  latidos= 2027  por clase N,S,V,F = [1507, 0, 520, 0]
+  registro 108: canal= MLII  latidos= 1762  por clase N,S,V,F = [1739, 4, 17, 2]
+  registro 109: canal= MLII  latidos= 2531  por clase N,S,V,F = [2491, 0, 38, 2]
+  registro 112: canal= MLII  latidos= 2539  por clase N,S,V,F = [2537, 2, 0, 0]
+  registro 114: canal= MLII  latidos= 1879  por clase N,S,V,F = [1820, 12, 43, 4]
+  registro 115: canal= MLII  latidos= 1952  por clase N,S,V,F = [1952, 0, 0, 0]
+  registro 116: canal= MLII  latidos= 2411  por clase N,S,V,F = [2301, 1, 109, 0]
+  registro 118: canal= MLII  latidos= 2277  por clase N,S,V,F = [2165, 96, 16, 0]
+  registro 119: canal= MLII  latidos= 1987  por clase N,S,V,F = [1543, 0, 444, 0]
+  registro 122: canal= MLII  latidos= 2475  por clase N,S,V,F = [2475, 0, 0, 0]
+  registro 124: canal= MLII  latidos= 1619  por clase N,S,V,F = [1536, 31, 47, 5]
+  registro 201: canal= MLII  latidos= 1963  por clase N,S,V,F = [1635, 128, 198, 2]
+  registro 203: canal= MLII  latidos= 2976  por clase N,S,V,F = [2529, 2, 444, 1]
+  registro 205: canal= MLII  latidos= 2656  por clase N,S,V,F = [2571, 3, 71, 11]
+  registro 207: canal= MLII  latidos= 1859  por clase N,S,V,F = [1542, 107, 210, 0]
+  registro 208: canal= MLII  latidos= 2951  por clase N,S,V,F = [1585, 2, 992, 372]
+  registro 209: canal= MLII  latidos= 3005  por clase N,S,V,F = [2621, 383, 1, 0]
+  registro 215: canal= MLII  latidos= 3363  por clase N,S,V,F = [3195, 3, 164, 1]
+  registro 220: canal= MLII  latidos= 2046  por clase N,S,V,F = [1952, 94, 0, 0]
+  registro 223: canal= MLII  latidos= 2605  por clase N,S,V,F = [2045, 73, 473, 14]
+  registro 230: canal= MLII  latidos= 2255  por clase N,S,V,F = [2254, 0, 1, 0]
+  registro 100: canal= MLII  latidos= 2271  por clase N,S,V,F = [2237, 33, 1, 0]
+  registro 103: canal= MLII  latidos= 2084  por clase N,S,V,F = [2082, 2, 0, 0]
+  registro 105: canal= MLII  latidos= 2567  por clase N,S,V,F = [2526, 0, 41, 0]
+  registro 111: canal= MLII  latidos= 2124  por clase N,S,V,F = [2123, 0, 1, 0]
+  registro 113: canal= MLII  latidos= 1794  por clase N,S,V,F = [1788, 6, 0, 0]
+  registro 117: canal= MLII  latidos= 1534  por clase N,S,V,F = [1533, 1, 0, 0]
+  registro 121: canal= MLII  latidos= 1863  por clase N,S,V,F = [1861, 1, 1, 0]
+  registro 123: canal= MLII  latidos= 1517  por clase N,S,V,F = [1514, 0, 3, 0]
+  registro 200: canal= MLII  latidos= 2600  por clase N,S,V,F = [1742, 30, 826, 2]
+  registro 202: canal= MLII  latidos= 2136  por clase N,S,V,F = [2061, 55, 19, 1]
+  registro 210: canal= MLII  latidos= 2648  por clase N,S,V,F = [2421, 22, 195, 10]
+  registro 212: canal= MLII  latidos= 2747  por clase N,S,V,F = [2747, 0, 0, 0]
+  registro 213: canal= MLII  latidos= 3250  por clase N,S,V,F = [2640, 28, 220, 362]
+  registro 214: canal= MLII  latidos= 2258  por clase N,S,V,F = [2001, 0, 256, 1]
+  registro 219: canal= MLII  latidos= 2154  por clase N,S,V,F = [2082, 7, 64, 1]
+  registro 221: canal= MLII  latidos= 2427  por clase N,S,V,F = [2031, 0, 396, 0]
+  registro 222: canal= MLII  latidos= 2482  por clase N,S,V,F = [2273, 209, 0, 0]
+  registro 228: canal= MLII  latidos= 2053  por clase N,S,V,F = [1688, 3, 362, 0]
+  registro 231: canal= MLII  latidos= 1571  por clase N,S,V,F = [1568, 1, 2, 0]
+  registro 232: canal= MLII  latidos= 1780  por clase N,S,V,F = [398, 1382, 0, 0]
+  registro 233: canal= MLII  latidos= 3077  por clase N,S,V,F = [2229, 7, 830, 11]
+  registro 234: canal= MLII  latidos= 2753  por clase N,S,V,F = [2700, 50, 3, 0]
+MODO: solo forma del latido
+DS1 (entrenamiento) por clase: [45854   944  3788   414]
+DS2 (test)          por clase: [44245  1837  3220   388]
+OJO: test con N submuestreado -> usar recall/balanced-acc, no PPV/accuracy global
+pacientes de validacion: [106, 122, 203, 205, 223, 230]
+train por clase: [32473   866  2279   388]  val por clase: [13381    78  1509    26]
+epoca 01  loss_media=0.559  macroF1_val=0.333
+epoca 02  loss_media=0.310  macroF1_val=0.340
+epoca 03  loss_media=0.246  macroF1_val=0.352
+epoca 04  loss_media=0.210  macroF1_val=0.336
+epoca 05  loss_media=0.185  macroF1_val=0.360
+epoca 06  loss_media=0.163  macroF1_val=0.372
+epoca 07  loss_media=0.144  macroF1_val=0.373
+epoca 08  loss_media=0.154  macroF1_val=0.362
+epoca 09  loss_media=0.122  macroF1_val=0.308
+epoca 10  loss_media=0.103  macroF1_val=0.334
+epoca 11  loss_media=0.100  macroF1_val=0.327
+epoca 12  loss_media=0.100  macroF1_val=0.364
+epoca 13  loss_media=0.105  macroF1_val=0.357
+epoca 14  loss_media=0.084  macroF1_val=0.379
+epoca 15  loss_media=0.086  macroF1_val=0.351
+SVM entrenado. Varianza explicada por 15 PCs: 0.987
+REFERENCIA (sin canal) acc=0.648 balAcc=0.481 macroF1=0.462
+  recall N,S,V,F = [0.8, 0.08, 0.88, 0.15]  PPV = [0.56, 0.24, 0.87, 0.21]
+REFERENCIA SVM (sin canal) macroF1=0.507  recall=[0.57, 0.39, 0.85, 0.26]
+Sensibilidad por registro de DS2 (solo clases con >=20 latidos en el registro):
+  registro 100: S: 0.03 (de 33)
+  registro 105: V: 0.07 (de 41)
+  registro 200: S: 0.07 (de 30)   V: 0.94 (de 826)
+  registro 202: S: 0.55 (de 55)
+  registro 210: S: 0.09 (de 22)   V: 0.61 (de 195)
+  registro 213: S: 0.04 (de 28)   V: 0.87 (de 220)   F: 0.14 (de 362)
+  registro 214: V: 0.89 (de 256)
+  registro 219: V: 0.97 (de 64)
+  registro 221: V: 0.99 (de 396)
+  registro 222: S: 0.52 (de 209)
+  registro 228: V: 0.89 (de 362)
+  registro 232: S: 0.00 (de 1382)
+  registro 233: V: 0.87 (de 830)
+  registro 234: S: 0.06 (de 50)
+awgn     sin  Eb/N0= 0.0 dB  BER=7.87e-02  acc=0.355 balAcc=0.248 F1m=0.153  (2s)
+awgn     sin  Eb/N0= 4.0 dB  BER=1.25e-02  acc=0.374 balAcc=0.280 F1m=0.222  (2s)
+awgn     sin  Eb/N0= 8.0 dB  BER=1.97e-04  acc=0.633 balAcc=0.473 F1m=0.451  (2s)
+awgn     sin  Eb/N0=12.0 dB  BER=0.00e+00  acc=0.648 balAcc=0.481 F1m=0.462  (2s)
+awgn     sin  Eb/N0=16.0 dB  BER=0.00e+00  acc=0.648 balAcc=0.481 F1m=0.462  (2s)
+awgn     sin  Eb/N0=20.0 dB  BER=0.00e+00  acc=0.648 balAcc=0.481 F1m=0.462  (2s)
+awgn     conv Eb/N0= 0.0 dB  BER=1.52e-01  acc=0.357 balAcc=0.250 F1m=0.154  (18s)
+awgn     conv Eb/N0= 4.0 dB  BER=1.26e-05  acc=0.647 balAcc=0.480 F1m=0.461  (18s)
+awgn     conv Eb/N0= 8.0 dB  BER=0.00e+00  acc=0.648 balAcc=0.481 F1m=0.462  (18s)
+awgn     conv Eb/N0=12.0 dB  BER=0.00e+00  acc=0.648 balAcc=0.481 F1m=0.462  (17s)
+awgn     conv Eb/N0=16.0 dB  BER=0.00e+00  acc=0.648 balAcc=0.481 F1m=0.462  (17s)
+awgn     conv Eb/N0=20.0 dB  BER=0.00e+00  acc=0.648 balAcc=0.481 F1m=0.462  (17s)
+rayleigh sin  Eb/N0= 0.0 dB  BER=1.46e-01  acc=0.358 balAcc=0.253 F1m=0.155  (3s)
+rayleigh sin  Eb/N0= 4.0 dB  BER=7.72e-02  acc=0.353 balAcc=0.249 F1m=0.153  (2s)
+rayleigh sin  Eb/N0= 8.0 dB  BER=3.54e-02  acc=0.364 balAcc=0.257 F1m=0.172  (2s)
+rayleigh sin  Eb/N0=12.0 dB  BER=1.50e-02  acc=0.367 balAcc=0.273 F1m=0.213  (2s)
+rayleigh sin  Eb/N0=16.0 dB  BER=6.21e-03  acc=0.410 balAcc=0.321 F1m=0.283  (3s)
+rayleigh sin  Eb/N0=20.0 dB  BER=2.48e-03  acc=0.497 balAcc=0.383 F1m=0.359  (3s)
+rayleigh conv Eb/N0= 0.0 dB  BER=3.50e-01  acc=0.356 balAcc=0.250 F1m=0.147  (19s)
+rayleigh conv Eb/N0= 4.0 dB  BER=7.56e-03  acc=0.474 balAcc=0.369 F1m=0.343  (18s)
+rayleigh conv Eb/N0= 8.0 dB  BER=6.03e-06  acc=0.648 balAcc=0.482 F1m=0.462  (19s)
+rayleigh conv Eb/N0=12.0 dB  BER=0.00e+00  acc=0.648 balAcc=0.481 F1m=0.462  (18s)
+rayleigh conv Eb/N0=16.0 dB  BER=0.00e+00  acc=0.648 balAcc=0.481 F1m=0.462  (19s)
+rayleigh conv Eb/N0=20.0 dB  BER=0.00e+00  acc=0.648 balAcc=0.481 F1m=0.462  (19s)
+
+UMBRAL DE FIABILIDAD (primer Eb/N0 donde macro-F1 >= ref - tol y se mantiene):
+  awgn     sin cod.: 8.0 dB
+  awgn     conv: 4.0 dB
+  rayleigh sin cod.: no se alcanza en el rango dB
+  rayleigh conv: 8.0 dB

@@ -1,0 +1,12 @@
+awgn bpsk uncoded [7.88e-02 3.74e-02 1.25e-02 2.49e-03 1.91e-04 4.87e-06 0.00e+00 0.00e+00]
+awgn bpsk coded [1.60e-01 4.44e-03 1.33e-05 0.00e+00 0.00e+00      nan      nan      nan]
+awgn qpsk uncoded [7.91e-02 3.73e-02 1.24e-02 2.37e-03 1.78e-04 3.57e-06 0.00e+00 0.00e+00]
+awgn qpsk coded [1.51e-01 4.59e-03 1.07e-05 0.00e+00 0.00e+00      nan      nan      nan]
+rayleigh bpsk uncoded [0.15 0.11 0.08 0.05 0.04 0.02 0.01 0.01]
+rayleigh bpsk coded [3.55e-01 1.15e-01 7.54e-03 2.19e-04 1.95e-06 0.00e+00 0.00e+00 0.00e+00]
+rayleigh qpsk uncoded [0.14 0.11 0.08 0.05 0.03 0.02 0.02 0.01]
+rayleigh qpsk coded [3.47e-01 1.18e-01 8.60e-03 2.86e-04 5.84e-06 0.00e+00 0.00e+00 0.00e+00]
+
+real	1m0.391s
+user	0m59.463s
+sys	0m0.147s

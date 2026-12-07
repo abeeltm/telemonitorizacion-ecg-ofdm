@@ -1,0 +1,22 @@
+# datos y caches pesados (se regeneran)
+mitdb/
+mit-bih-arrhythmia-database-1.0.0/
+*.npz
+*.pt
+beats_cache*
+# salidas de ejecuciones locales
+res_*/
+resultados/
+smoke_out/
+fake_mitdb/
+# python / node / editor
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+build/
+.vscode/
+# intermedios de la guia
+guia_content*.json
+# salida suelta de validate_link.py en la raiz (la copia buena esta en figs/ y results/)
+/validacion_enlace.png
