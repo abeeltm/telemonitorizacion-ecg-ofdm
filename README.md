@@ -122,6 +122,8 @@ Tiempo estimado de la corrida final: unos 20 min por semilla (≈1 h en total) c
 
 La explicación de cada parte del proyecto, pensada para la defensa, está en [`docs/explicacion_por_apartados.md`](docs/explicacion_por_apartados.md).
 
+**Mejoras evaluadas** (después de la corrida final, con las mismas CNN ya entrenadas): mitigación en el receptor (filtro de Hampel simplificado antes del z-score) y protección desigual de errores (código convolucional solo en los 4 bits altos de cada muestra: 3012 bits por latido frente a 4412). Código en `mejoras.py`; se lanzan con `ejecutar_mejoras.bat` (Windows), `.\run_mejoras.ps1` o `bash run_mejoras.sh`, y escriben `results/final/s*/mejoras.json`.
+
 **Memoria:** [`Memoria.ipynb`](Memoria.ipynb), en la raíz. Lee los resultados de `results/`: usa `results/final/` si existe y, si no, la pasada rápida (y lo avisa). Tras la corrida final basta con abrirla y hacer *Kernel → Restart & Run All*: todas las tablas, figuras y conclusiones se recalculan solas.
 (En PowerShell, las líneas largas se pueden partir con el acento grave `` ` `` al final.)
 
