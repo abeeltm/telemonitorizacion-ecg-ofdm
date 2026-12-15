@@ -27,7 +27,7 @@ ECG (MIT-BIH, 360 Hz)
 
 Las clases son las de la norma AAMI EC57: **N** (normal), **S** (ectópico supraventricular), **V** (ectópico ventricular), **F** (fusión). La clase Q se descarta y los registros con marcapasos (102, 104, 107, 217) se excluyen. Partición **inter-paciente** DS1 (entrenamiento) / DS2 (test) de de Chazal et al. (2004).
 
-## 2. Estado actual (7 de diciembre de 2026)
+## 2. Estado actual (15 de diciembre de 2026)
 
 | Parte | Estado | Etiqueta |
 |---|---|---|
@@ -36,10 +36,12 @@ Las clases son las de la norma AAMI EC57: **N** (normal), **S** (ectópico supra
 | CNN 1D, SVM de comparación, métricas (`cnn.py`, `run_experiment.py`) | Hecho y ejecutado con MIT-BIH real | verificado con datos reales |
 | Intervalos RR como segunda entrada (`--rr`) | Hecho; mejora clara en la pasada rápida | orientativo (1 semilla) |
 | **Pasada rápida** con datos reales (1 semilla, `--n_cap 3000`, rejilla de 4 dB) | Hecha: ver `results/pasada_rapida/` y la sección 6 | orientativo |
-| **Corrida final** (3 semillas, rejilla fina, rango ancho para Rayleigh) | **PENDIENTE** | – |
-| Agregación de semillas (`aggregate_results.py`) | Escrito y probado solo con las 2 corridas rápidas (para comprobar que funciona) | – |
+| **Corrida final** (3 semillas, rejilla fina, rango ancho para Rayleigh) | Hecha: `results/final/` (resumen en `results/final/resumen.md`) y sección 8 | verificado con datos reales |
+| **Mejoras** (mitigación en el receptor y UEP, `mejoras.py`) | Hechas y evaluadas con las CNN de la corrida final: `results/final/s*/mejoras.json` | verificado con datos reales |
+| Agregación de semillas (`aggregate_results.py`) | Hecha con las 3 semillas de la corrida final | – |
 | Guía en PDF/Word | Hecha y actualizada con la pasada rápida; hay que **actualizar las cifras tras la corrida final** | – |
-| Memoria y presentación | **PENDIENTE** (el guion de 14 diapositivas está en la guía, sección 11) | – |
+| Memoria (`Memoria.ipynb`) | Hecha y ejecutada con los resultados finales y los registros reales de MIT-BIH | – |
+| Presentación | **PENDIENTE** (el guion de 14 diapositivas está en la guía, sección 11) | – |
 
 ## 3. Estructura del repositorio
 
@@ -110,14 +112,21 @@ python smoke_test.py
 python run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --ebn0 0 4 8 12 16 20 --also_svm --out res_rr
 python run_experiment.py --data_dir mitdb       --n_cap 3000 --epochs 15 --ebn0 0 4 8 12 16 20 --also_svm --out res_sin_rr
 
-# 4) Corrida final (PENDIENTE): 3 semillas, rejilla fina y rango ancho (Rayleigh sin codificar necesita >20 dB)
-python run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --also_svm --seed 0 --out res_final_s0 --ebn0 0 2 3 4 5 6 7 8 9 10 12 14 16 20 24 28 32 36 40
-python run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --also_svm --seed 1 --out res_final_s1 --ebn0 0 2 3 4 5 6 7 8 9 10 12 14 16 20 24 28 32 36 40
-python run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --also_svm --seed 2 --out res_final_s2 --ebn0 0 2 3 4 5 6 7 8 9 10 12 14 16 20 24 28 32 36 40
-
-# 5) Agregar las semillas
-python aggregate_results.py res_final_s0 res_final_s1 res_final_s2 --out results/final
+# 4) Corrida final: 3 semillas, rejilla fina y rango ancho (Rayleigh sin codificar necesita >20 dB) + agregación.
+#    Un solo comando; guarda todo en results/final/ (s0, s1, s2 con su log.txt, y resumen.md + figuras medias).
+.\run_final.ps1            # Windows (PowerShell)
+bash run_final.sh          # Linux / macOS / Colab
+#    (Equivale a lanzar run_experiment.py --rr --n_cap 3000 --epochs 15 --also_svm
+#     --ebn0 0 2 3 4 5 6 7 8 9 10 12 14 16 20 24 28 32 36 40 con --seed 0, 1 y 2,
+#     y después aggregate_results.py results/final/s0 results/final/s1 results/final/s2 --out results/final)
 ```
+Tiempo estimado de la corrida final: unos 20 min por semilla (≈1 h en total) con 2 hilos de CPU. Es una extrapolación de los tiempos por punto de la pasada rápida (unos 2 s sin código y unos 18 s con código), no una medida; en otro PC puede variar.
+
+La explicación de cada parte del proyecto, pensada para la defensa, está en [`docs/explicacion_por_apartados.md`](docs/explicacion_por_apartados.md).
+
+**Mejoras evaluadas** (después de la corrida final, con las mismas CNN ya entrenadas): mitigación en el receptor (filtro de Hampel simplificado antes del z-score) y protección desigual de errores (código convolucional solo en los 4 bits altos de cada muestra: 3012 bits por latido frente a 4412). Código en `mejoras.py`; se lanzan con `ejecutar_mejoras.bat` (Windows), `.\run_mejoras.ps1` o `bash run_mejoras.sh`, y escriben `results/final/s*/mejoras.json`.
+
+**Memoria:** [`Memoria.ipynb`](Memoria.ipynb), en la raíz. Lee los resultados de `results/`: usa `results/final/` si existe y, si no, la pasada rápida (y lo avisa). Tras la corrida final basta con abrirla y hacer *Kernel → Restart & Run All*: todas las tablas, figuras y conclusiones se recalculan solas.
 (En PowerShell, las líneas largas se pueden partir con el acento grave `` ` `` al final.)
 
 ### Opciones de `run_experiment.py`
@@ -152,7 +161,31 @@ python aggregate_results.py res_final_s0 res_final_s1 res_final_s2 --out results
 - **Umbral de fiabilidad (decisión de diseño, no una norma):** menor Eb/N0 desde el cual el macro-F1 de la CNN se mantiene a menos de `--tol` (0.02) de la referencia sin canal.
 - **Intervalos RR (`--rr`):** `[RR previo, RR siguiente, previo/medio_local, siguiente/medio_local, medio_local]` (medio_local = media de los 10 RR previos). Supuesto: los RR salen de los instantes de llegada de los paquetes y **no pasan por el enlace** (se suponen sin errores).
 
-## 8. Resultados de la pasada rápida (orientativos: 1 semilla, N limitado a 3000, rejilla de 4 dB)
+## 8. Resultados
+
+### 8.1 Corrida final (3 semillas, N limitado a 3000, rejilla fina hasta 40 dB)
+
+Referencia sin canal (DS2, con RR): macro-F1 de la CNN **0.525 ± 0.043** (semillas: 0.537 / 0.468 / 0.571); PCA+SVM 0.522 ± 0.075. La referencia varía bastante entre semillas (y la pasada rápida, con la semilla 0 en otro ordenador, dio 0.619): el entrenamiento no es reproducible bit a bit entre máquinas y la validación tiene muy pocos latidos S y F.
+
+Umbral de fiabilidad de la CNN (tol 0.02; cada semilla respecto a su propia referencia):
+
+| Caso | Umbral por semilla (dB) | Media |
+|---|---|---|
+| AWGN sin código | 8, 8, 8 | 8.0 |
+| AWGN con código | 3, 3, 3 | 3.0 |
+| Rayleigh sin código | 32, 28, 28 | 29.3 |
+| Rayleigh con código | 6, 6, 6 | 6.0 |
+
+El PCA+SVM se degrada menos con el canal que la CNN (umbrales más bajos en los cuatro casos; ver la tabla 9.3 de la memoria).
+
+**Mejoras** (umbral medio de las 3 semillas; mismas CNN y mismo test; otra realización del ruido):
+
+| Canal | Sin código | + mitigación | UEP (3012 bits) | UEP + mitigación | Código completo (4412 bits) |
+|---|---|---|---|---|---|
+| AWGN | 8.0 | 4.7 | 3.7 | 3.7 | 3.0 |
+| Rayleigh | 30.7 | 14.7 | 9.3 | 9.0 | 6.0 |
+
+### 8.2 Pasada rápida (orientativa: 1 semilla, N limitado a 3000, rejilla de 4 dB)
 
 Referencia sin canal (DS2, CNN):
 
