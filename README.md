@@ -59,7 +59,7 @@ Las clases son las de la norma AAMI EC57: **N** (normal), **S** (ectópico supra
 | **Mejoras**: mitigación en el receptor y UEP (`mejoras.py`) | Evaluadas con las mismas CNN de la corrida final: `results/final/s*/mejoras.json`. |
 | **Memoria** (`Memoria.ipynb`) | Ejecutada con los resultados finales y los registros reales de MIT-BIH. |
 | **Presentación** (10 min, plantilla de la UMA) | `docs/presentacion/` (PDF y PowerPoint con notas del orador). |
-| Guía teórica (`docs/Guia_Proyecto_ECG_OFDM.pdf` y `.docx`) | Teoría, glosario y preguntas de defensa. **Sus cifras son las de la pasada rápida**: las definitivas están en la memoria y en la sección 8. |
+| Guía teórica (`docs/Guia_Proyecto_ECG_OFDM.pdf` y `.docx`) | Teoría, glosario, 29 preguntas de defensa con respuesta y resultados finales (secciones 10.2 y 10.3). |
 
 ## 3. Estructura del repositorio
 
@@ -251,7 +251,7 @@ pip install -r requirements-docs.txt     # reportlab, pillow
 npm install docx                         # y tener Node.js instalado
 python build_guide.py                    # escribe docs/Guia_Proyecto_ECG_OFDM.pdf y .docx
 ```
-`guide_src/content.py` es la **única fuente** del texto (formato propio: bloques `H1/H2/P/UL/OL/T/IMG/CODE/BOX`); los dos renderizadores (`render_pdf.py` con ReportLab y `render_docx.js` con docx-js) leen el mismo JSON. El PDF usa **solo ASCII en las fórmulas** (las fuentes por defecto de ReportLab no dibujan bien muchos símbolos Unicode). La tabla 10.1 de la guía se calcula sola desde `results/pasada_rapida/con_rr/resultados.json`.
+`guide_src/content.py` es la **única fuente** del texto (formato propio: bloques `H1/H2/P/UL/OL/T/IMG/CODE/BOX`); los dos renderizadores (`render_pdf.py` con ReportLab y `render_docx.js` con docx-js) leen el mismo JSON. El PDF usa **solo ASCII en las fórmulas** (las fuentes por defecto de ReportLab no dibujan bien muchos símbolos Unicode). Las tablas de resultados de la guía se calculan solas: la 10.1 desde `results/pasada_rapida/con_rr/`, y la 10.2 y la 10.3 desde `results/final/`.
 
 ## 11. Referencias
 
