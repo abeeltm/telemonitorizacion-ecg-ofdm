@@ -110,14 +110,17 @@ python smoke_test.py
 python run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --ebn0 0 4 8 12 16 20 --also_svm --out res_rr
 python run_experiment.py --data_dir mitdb       --n_cap 3000 --epochs 15 --ebn0 0 4 8 12 16 20 --also_svm --out res_sin_rr
 
-# 4) Corrida final (PENDIENTE): 3 semillas, rejilla fina y rango ancho (Rayleigh sin codificar necesita >20 dB)
-python run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --also_svm --seed 0 --out res_final_s0 --ebn0 0 2 3 4 5 6 7 8 9 10 12 14 16 20 24 28 32 36 40
-python run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --also_svm --seed 1 --out res_final_s1 --ebn0 0 2 3 4 5 6 7 8 9 10 12 14 16 20 24 28 32 36 40
-python run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --also_svm --seed 2 --out res_final_s2 --ebn0 0 2 3 4 5 6 7 8 9 10 12 14 16 20 24 28 32 36 40
-
-# 5) Agregar las semillas
-python aggregate_results.py res_final_s0 res_final_s1 res_final_s2 --out results/final
+# 4) Corrida final: 3 semillas, rejilla fina y rango ancho (Rayleigh sin codificar necesita >20 dB) + agregación.
+#    Un solo comando; guarda todo en results/final/ (s0, s1, s2 con su log.txt, y resumen.md + figuras medias).
+.\run_final.ps1            # Windows (PowerShell)
+bash run_final.sh          # Linux / macOS / Colab
+#    (Equivale a lanzar run_experiment.py --rr --n_cap 3000 --epochs 15 --also_svm
+#     --ebn0 0 2 3 4 5 6 7 8 9 10 12 14 16 20 24 28 32 36 40 con --seed 0, 1 y 2,
+#     y después aggregate_results.py results/final/s0 results/final/s1 results/final/s2 --out results/final)
 ```
+Tiempo estimado de la corrida final: unos 20 min por semilla (≈1 h en total) con 2 hilos de CPU. Es una extrapolación de los tiempos por punto de la pasada rápida (unos 2 s sin código y unos 18 s con código), no una medida; en otro PC puede variar.
+
+La explicación de cada parte del proyecto, pensada para la defensa, está en [`docs/explicacion_por_apartados.md`](docs/explicacion_por_apartados.md).
 (En PowerShell, las líneas largas se pueden partir con el acento grave `` ` `` al final.)
 
 ### Opciones de `run_experiment.py`
