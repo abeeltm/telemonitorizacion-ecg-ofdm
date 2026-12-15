@@ -121,6 +121,8 @@ bash run_final.sh          # Linux / macOS / Colab
 Tiempo estimado de la corrida final: unos 20 min por semilla (≈1 h en total) con 2 hilos de CPU. Es una extrapolación de los tiempos por punto de la pasada rápida (unos 2 s sin código y unos 18 s con código), no una medida; en otro PC puede variar.
 
 La explicación de cada parte del proyecto, pensada para la defensa, está en [`docs/explicacion_por_apartados.md`](docs/explicacion_por_apartados.md).
+
+**Memoria:** [`Memoria.ipynb`](Memoria.ipynb), en la raíz. Lee los resultados de `results/`: usa `results/final/` si existe y, si no, la pasada rápida (y lo avisa). Tras la corrida final basta con abrirla y hacer *Kernel → Restart & Run All*: todas las tablas, figuras y conclusiones se recalculan solas.
 (En PowerShell, las líneas largas se pueden partir con el acento grave `` ` `` al final.)
 
 ### Opciones de `run_experiment.py`
