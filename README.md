@@ -1,11 +1,31 @@
 # Telemonitorización de ECG de extremo a extremo (MIT-BIH + CNN 1D + enlace OFDM)
 
 Proyecto de la asignatura **Inteligencia Artificial aplicada a Comunicaciones y Señales Biomédicas**.
-Autor del repositorio: Abel Tamsamani Molina (proyecto en pareja).
 
-> **Si eres una IA o una persona que recibe este repositorio para terminarlo, lee primero [`CONTEXT_FOR_AI.md`](CONTEXT_FOR_AI.md)**:
-> contiene el estado exacto del trabajo, las decisiones tomadas, las trampas conocidas y la lista priorizada de lo que falta.
-> La explicación teórica completa (con glosario y preguntas de defensa) está en [`docs/Guia_Proyecto_ECG_OFDM.pdf`](docs/Guia_Proyecto_ECG_OFDM.pdf) (y `.docx`).
+**Autores:** Abel Tamsamani Molina y Alejandro Vargas Salvatierra.
+
+## Resultados en un vistazo
+
+**Pregunta:** ¿a partir de qué calidad de canal deja de ser fiable el diagnóstico automático de arritmias cuando el ECG viaja por un enlace OFDM, y cuánto ayuda la codificación de canal?
+
+Umbral de fiabilidad (menor Eb/N0 con el que el macro-F1 de la CNN no cae más de 0,02 respecto a la clasificación sin canal; media de 3 semillas):
+
+| Canal | Sin código | Sin código + mitigación | UEP (3012 bits/latido) | Código completo (4412 bits/latido) |
+|---|---|---|---|---|
+| AWGN | 8,0 dB | 4,7 dB | 3,7 dB | 3,0 dB |
+| Rayleigh | 29,3 dB* | 14,7 dB | 9,3 dB | 6,0 dB |
+
+\* 30,7 dB en la corrida de las mejoras (otra realización del ruido).
+
+- **Lo que manda es la BER:** el diagnóstico es igual que sin canal hasta BER ≈ 10⁻⁵ y se desploma entre 10⁻⁴ y 10⁻², porque un solo error en un bit alto destruye el latido tras el z-score.
+- **La codificación es imprescindible:** ahorra 5 dB en AWGN y unos 23 dB en Rayleigh.
+- **Proteger solo los bits altos (UEP)** consigue el 86–87 % de esa ganancia con un 32 % menos de bits. La **mitigación en el receptor** baja el umbral sin código un 40–50 % (de 8 a 4,7 dB en AWGN y de 30,7 a 14,7 dB en Rayleigh) sin enviar ningún bit más.
+- **Sin canal**, el macro-F1 de referencia en el test inter-paciente es 0,525 ± 0,043 (CNN) y 0,522 ± 0,075 (PCA+SVM). Con canal, el PCA+SVM se degrada menos que la CNN.
+
+**Entregables:**
+- Memoria: [`Memoria.ipynb`](Memoria.ipynb).
+- Presentación: [`docs/presentacion/Presentacion_ECG_OFDM.pdf`](docs/presentacion/Presentacion_ECG_OFDM.pdf), y la versión [`.pptx`](docs/presentacion/Presentacion_ECG_OFDM.pptx) con notas del orador.
+- Explicación por apartados para la defensa: [`docs/explicacion_por_apartados.md`](docs/explicacion_por_apartados.md).
 
 ---
 
@@ -27,52 +47,58 @@ ECG (MIT-BIH, 360 Hz)
 
 Las clases son las de la norma AAMI EC57: **N** (normal), **S** (ectópico supraventricular), **V** (ectópico ventricular), **F** (fusión). La clase Q se descarta y los registros con marcapasos (102, 104, 107, 217) se excluyen. Partición **inter-paciente** DS1 (entrenamiento) / DS2 (test) de de Chazal et al. (2004).
 
-## 2. Estado actual (15 de diciembre de 2026)
+## 2. Qué está hecho
 
-| Parte | Estado | Etiqueta |
-|---|---|---|
-| Simulador del enlace (`linksim.py`) | Hecho y **validado**: la BER simulada sin codificar coincide con la teoría (BPSK AWGN y Rayleigh) | verificado con simulación |
-| Preprocesado, detector QRS, lectura MIT-BIH (`ecgproc.py`) | Hecho; recuentos por clase coinciden con la referencia publicada (diferencias de ≤14 latidos) | verificado con datos reales |
-| CNN 1D, SVM de comparación, métricas (`cnn.py`, `run_experiment.py`) | Hecho y ejecutado con MIT-BIH real | verificado con datos reales |
-| Intervalos RR como segunda entrada (`--rr`) | Hecho; mejora clara en la pasada rápida | orientativo (1 semilla) |
-| **Pasada rápida** con datos reales (1 semilla, `--n_cap 3000`, rejilla de 4 dB) | Hecha: ver `results/pasada_rapida/` y la sección 6 | orientativo |
-| **Corrida final** (3 semillas, rejilla fina, rango ancho para Rayleigh) | Hecha: `results/final/` (resumen en `results/final/resumen.md`) y sección 8 | verificado con datos reales |
-| **Mejoras** (mitigación en el receptor y UEP, `mejoras.py`) | Hechas y evaluadas con las CNN de la corrida final: `results/final/s*/mejoras.json` | verificado con datos reales |
-| Agregación de semillas (`aggregate_results.py`) | Hecha con las 3 semillas de la corrida final | – |
-| Guía en PDF/Word | Hecha y actualizada con la pasada rápida; hay que **actualizar las cifras tras la corrida final** | – |
-| Memoria (`Memoria.ipynb`) | Hecha y ejecutada con los resultados finales y los registros reales de MIT-BIH | – |
-| Presentación | Hecha (10 min, plantilla UMA): `docs/presentacion/Presentacion_ECG_OFDM.pdf` y `.pptx` con notas del orador | – |
+| Parte | Estado |
+|---|---|
+| Simulador del enlace (`linksim.py`) | **Validado**: la BER simulada sin codificar coincide con la teoría (BPSK en AWGN y Rayleigh). |
+| Preprocesado, detector QRS y lectura de MIT-BIH (`ecgproc.py`) | Recuentos por clase iguales a la referencia publicada (diferencias de 14 latidos como mucho). Detector QRS: Se 0,988 y PPV 0,999 en DS2. |
+| CNN 1D, PCA+SVM y métricas (`cnn.py`, `run_experiment.py`) | Ejecutados con MIT-BIH real. |
+| Pasada rápida (1 semilla, rejilla de 4 dB) | `results/pasada_rapida/`. Orientativa; sirvió para fijar la corrida final. |
+| **Corrida final** (3 semillas, 19 valores de Eb/N0 hasta 40 dB) | `results/final/` (resumen agregado en `results/final/resumen.md`). |
+| **Mejoras**: mitigación en el receptor y UEP (`mejoras.py`) | Evaluadas con las mismas CNN de la corrida final: `results/final/s*/mejoras.json`. |
+| **Memoria** (`Memoria.ipynb`) | Ejecutada con los resultados finales y los registros reales de MIT-BIH. |
+| **Presentación** (10 min, plantilla de la UMA) | `docs/presentacion/` (PDF y PowerPoint con notas del orador). |
+| Guía teórica (`docs/Guia_Proyecto_ECG_OFDM.pdf` y `.docx`) | Teoría, glosario y preguntas de defensa. **Sus cifras son las de la pasada rápida**: las definitivas están en la memoria y en la sección 8. |
 
 ## 3. Estructura del repositorio
 
 | Archivo / carpeta | Qué es |
 |---|---|
-| `linksim.py` | Enlace completo: cuantización (`float_to_bits`, `bits_to_float`), código convolucional K=7 (171,133) (`conv_encode`), decodificador Viterbi suave (`viterbi_decode`), clase `OFDMLink` (BPSK/QPSK, OFDM 64+16, canales AWGN y Rayleigh de 4 caminos, entrelazado solo con código), y las BER teóricas (`ber_bpsk_awgn`, `ber_bpsk_rayleigh`). |
+| `Memoria.ipynb` | Memoria del proyecto. Lee `results/` (la corrida final si existe) y recalcula todas las tablas, figuras y conclusiones. |
+| `linksim.py` | Enlace completo: cuantización (`float_to_bits`, `bits_to_float`), código convolucional K=7 (171,133) (`conv_encode`), Viterbi suave (`viterbi_decode`), clase `OFDMLink` (BPSK/QPSK, OFDM 64+16, AWGN y Rayleigh de 4 caminos, entrelazado solo con código) y BER teóricas (`ber_bpsk_awgn`, `ber_bpsk_rayleigh`). |
 | `ecgproc.py` | Constantes (FS=360, ventana 90+110, listas DS1/DS2, mapeo AAMI), `preprocess` (paso alto + notch, fase cero o causal), `detect_qrs` (Pan-Tompkins simplificado), `match_detections`, `extract_beats`, `rr_features` (5 rasgos RR), `load_record`, `build_dataset` (con caché `.npz`). |
 | `cnn.py` | `ECGCNN` (111 876 parámetros; 112 996 con RR), `zscore` por latido, `train` (entropía cruzada ponderada, Adam, selección por macro-F1 de validación), `predict`, `metrics`. |
-| `run_experiment.py` | Experimento completo: entrena en DS1 (validación por paciente), evalúa DS2 sin canal y tras el enlace para cada Eb/N0, canal y codificación; compara con PCA+SVM; imprime umbral de fiabilidad y sensibilidad por registro; guarda `resultados.json`, `cnn.pt` y 3 figuras. |
+| `run_experiment.py` | Experimento: entrena en DS1 (validación por paciente), evalúa DS2 sin canal y tras el enlace para cada Eb/N0, canal y codificación; compara con PCA+SVM; guarda `resultados.json`, `cnn.pt` y 3 figuras. |
+| `mejoras.py` | Las dos mejoras: `mitigar` (filtro de Hampel simplificado antes del z-score) y `UEPLink` (código convolucional solo en los bits altos de cada muestra). |
+| `run_mejoras.py` | Evalúa las mejoras con la CNN ya entrenada de una corrida final y el mismo conjunto de test; escribe `mejoras.json`. |
+| `run_final.ps1` / `run_final.sh` | Corrida final completa: 3 semillas + agregación en `results/final/`. |
+| `run_mejoras.ps1` / `run_mejoras.sh` | Evaluación de las mejoras para las 3 semillas. |
+| `ejecutar_todo.bat` / `ejecutar_mejoras.bat` | Lanzadores de doble clic para Windows (ver sección 6). |
 | `aggregate_results.py` | Agrega varias corridas (una por semilla) en `resumen.md` y figuras con media ± desviación. |
-| `validate_link.py` | Valida el enlace contra la teoría (no necesita datos). Genera `validacion_enlace.png` y `validate_link_results.npy`. |
-| `smoke_test.py` | Prueba de humo con señal **sintética** (filtros, detector QRS, lectura WFDB falsa, lectura con RR). Sus números **no son resultados**. |
-| `download_data.py` / `check_data.py` | Descarga del MIT-BIH con `wfdb` / comprobación de recuentos por clase de DS1 y DS2. |
-| `make_figs.py` | Regenera las figuras de la guía en `figs/` (diagrama del sistema, ondas PQRST, preprocesado, bits, probabilidad de latido erróneo, OFDM, CNN, validación). Las figuras de preprocesado y bits usan señal sintética ilustrativa. |
-| `build_guide.py` + `guide_src/` | Regenera la guía (`docs/*.pdf` y `docs/*.docx`) desde una única fuente (`guide_src/content.py`). |
-| `docs/` | Guía del proyecto en PDF y Word. |
-| `figs/` | Figuras usadas en la guía. |
-| `results/pasada_rapida/` | Salidas reales de la pasada rápida: `con_rr/` y `sin_rr/` (cada una con `resultados.json`, 3 figuras y `log.txt`). |
-| `results/validate_link.log` | Salida de `validate_link.py`. |
-| `validate_link_results.npy` | BER simulada para la validación (la lee `make_figs.py` y la guía). |
+| `validate_link.py` | Valida el enlace contra la teoría (no necesita datos). Genera `validate_link_results.npy`. |
+| `smoke_test.py` | Prueba de humo con señal **sintética**. Sus números **no son resultados**. |
+| `download_data.py` / `check_data.py` | Descarga de MIT-BIH con `wfdb` / comprobación de los recuentos por clase de DS1 y DS2. |
+| `make_figs.py`, `build_guide.py`, `guide_src/` | Figuras y guía teórica (ver sección 10). |
+| `requirements.txt` / `requirements-memoria.txt` / `requirements-docs.txt` | Dependencias del experimento / de la memoria (pandas, Jupyter) / de la guía. |
+| `results/final/` | Corrida final: `s0`, `s1` y `s2` (cada una con `resultados.json`, `mejoras.json`, figuras y logs) y `resumen.md` con las figuras medias. |
+| `results/pasada_rapida/` | Pasada rápida: `con_rr/` y `sin_rr/`. |
+| `docs/` | Guía teórica (PDF y Word), `explicacion_por_apartados.md` y `presentacion/`. |
+| `figs/` | Figuras de la guía. |
+| `CONTEXT_FOR_AI.md` | Notas de traspaso del proceso de desarrollo (decisiones y trampas conocidas). |
 
 ## 4. Instalación
 
-Se necesita Python 3 (probado con 3.13 en Linux; el autor usa 3.14 en Windows, donde `torch` puede no tener rueda disponible: si `pip install torch` falla, usa Python 3.12 o 3.13, o Google Colab).
+Se necesita **Python 3.10–3.13**. En Windows, PyTorch todavía no se instala con Python 3.14: si `pip install torch` falla, instala Python 3.13.
 
-**Windows (PowerShell):**
+**Windows, la vía rápida:** doble clic en `ejecutar_todo.bat`. Busca un Python compatible, crea el entorno `.venv`, instala las dependencias, descarga MIT-BIH, comprueba los datos y lanza la corrida final. Ver la sección 6.
+
+**Windows (PowerShell), a mano:**
 ```powershell
-git clone <URL-de-tu-fork>
-cd <carpeta-del-repo>
+git clone https://github.com/abeeltm/telemonitorizacion-ecg-ofdm.git
+cd telemonitorizacion-ecg-ofdm
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1      # si bloquea: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+.\.venv\Scripts\Activate.ps1      # si lo bloquea: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 python -m pip install -r requirements.txt
 ```
 **Linux / macOS:**
@@ -80,7 +106,7 @@ python -m pip install -r requirements.txt
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
-Versiones con las que se ejecutó todo en el entorno de desarrollo: numpy 2.5.3, scipy 1.18.1, scikit-learn 1.9.1, matplotlib 3.11.2, torch 2.15.0, wfdb 5.3.0.
+Versiones con las que se ejecutaron la corrida final, las mejoras y la memoria (Windows 11): Python 3.13, numpy 2.5.5, scipy 1.18.1, scikit-learn 1.10.0, matplotlib 3.11.2, torch 2.15.0 (CPU), wfdb 6.3.0 y pandas 3.1.2.
 
 ## 5. Datos (no incluidos en el repositorio)
 
@@ -101,6 +127,11 @@ Recuentos de la tabla de referencia publicada (BioMed Eng OnLine 13:90, 2014): D
 
 ## 6. Cómo reproducir los resultados, paso a paso
 
+**Windows con doble clic:**
+1. `ejecutar_todo.bat`: entorno, datos y corrida final (3 semillas). En el PC donde se ejecutó tardó unos 25 min por semilla, alrededor de 1 h 15 min en total, sin contar la instalación.
+2. `ejecutar_mejoras.bat`: evalúa las mejoras con las redes ya entrenadas (entre 15 y 23 min por semilla) y después ejecuta la memoria, que queda guardada con todas sus salidas.
+
+**Paso a paso (cualquier sistema):**
 ```bash
 # 1) Validar el simulador de enlace (sin datos, ~1 min). La BER sin codificar debe caer sobre la teoría.
 python validate_link.py
@@ -108,26 +139,26 @@ python validate_link.py
 # 2) Prueba de humo (sin datos; solo comprueba que el código corre)
 python smoke_test.py
 
-# 3) Pasada rápida con datos reales (unos 10 min en CPU), con y sin RR
+# 3) Pasada rápida con datos reales (opcional; unos 10 min en CPU), con y sin RR
 python run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --ebn0 0 4 8 12 16 20 --also_svm --out res_rr
 python run_experiment.py --data_dir mitdb       --n_cap 3000 --epochs 15 --ebn0 0 4 8 12 16 20 --also_svm --out res_sin_rr
 
-# 4) Corrida final: 3 semillas, rejilla fina y rango ancho (Rayleigh sin codificar necesita >20 dB) + agregación.
-#    Un solo comando; guarda todo en results/final/ (s0, s1, s2 con su log.txt, y resumen.md + figuras medias).
+# 4) Corrida final: 3 semillas, rejilla fina y rango ancho (Rayleigh sin codificar necesita >20 dB) + agregación
 .\run_final.ps1            # Windows (PowerShell)
 bash run_final.sh          # Linux / macOS / Colab
-#    (Equivale a lanzar run_experiment.py --rr --n_cap 3000 --epochs 15 --also_svm
+#    (equivale a run_experiment.py --rr --n_cap 3000 --epochs 15 --also_svm
 #     --ebn0 0 2 3 4 5 6 7 8 9 10 12 14 16 20 24 28 32 36 40 con --seed 0, 1 y 2,
 #     y después aggregate_results.py results/final/s0 results/final/s1 results/final/s2 --out results/final)
+
+# 5) Mejoras con las CNN de la corrida final (escribe results/final/s*/mejoras.json)
+.\run_mejoras.ps1          # Windows (PowerShell)
+bash run_mejoras.sh        # Linux / macOS / Colab
+
+# 6) Memoria: abrir Memoria.ipynb y hacer Restart & Run All, o sin abrirla:
+pip install -r requirements-memoria.txt
+jupyter nbconvert --to notebook --execute --inplace Memoria.ipynb
 ```
-Tiempo estimado de la corrida final: unos 20 min por semilla (≈1 h en total) con 2 hilos de CPU. Es una extrapolación de los tiempos por punto de la pasada rápida (unos 2 s sin código y unos 18 s con código), no una medida; en otro PC puede variar.
-
-La explicación de cada parte del proyecto, pensada para la defensa, está en [`docs/explicacion_por_apartados.md`](docs/explicacion_por_apartados.md).
-
-**Mejoras evaluadas** (después de la corrida final, con las mismas CNN ya entrenadas): mitigación en el receptor (filtro de Hampel simplificado antes del z-score) y protección desigual de errores (código convolucional solo en los 4 bits altos de cada muestra: 3012 bits por latido frente a 4412). Código en `mejoras.py`; se lanzan con `ejecutar_mejoras.bat` (Windows), `.\run_mejoras.ps1` o `bash run_mejoras.sh`, y escriben `results/final/s*/mejoras.json`.
-
-**Memoria:** [`Memoria.ipynb`](Memoria.ipynb), en la raíz. Lee los resultados de `results/`: usa `results/final/` si existe y, si no, la pasada rápida (y lo avisa). Tras la corrida final basta con abrirla y hacer *Kernel → Restart & Run All*: todas las tablas, figuras y conclusiones se recalculan solas.
-(En PowerShell, las líneas largas se pueden partir con el acento grave `` ` `` al final.)
+La memoria usa `results/final/` si existe y, si no, la pasada rápida (y lo avisa). Con la carpeta `mitdb` presente, sus figuras de señal se hacen con registros reales; sin ella, con un ECG sintético ilustrativo.
 
 ### Opciones de `run_experiment.py`
 
@@ -204,13 +235,13 @@ Figuras y registros completos: `results/pasada_rapida/con_rr/` y `.../sin_rr/`.
 
 **Validación del enlace** (BPSK, simulado frente a teoría; `validate_link.py`): AWGN sin codificar 0/2/4/6/8 dB = 7.88e-2 / 3.74e-2 / 1.25e-2 / 2.49e-3 / 1.91e-4 (teoría 7.86e-2 / 3.75e-2 / 1.25e-2 / 2.39e-3 / 1.91e-4). Rayleigh sin codificar 0/2/4/6/8 dB = 0.1458 / 0.1097 / 0.0777 / 0.0532 / 0.0352 (teoría 0.146 / 0.108 / 0.0771 / 0.0530 / 0.0355). A 0 dB el código empeora la BER (efecto umbral).
 
-## 9. Limitaciones y supuestos (hay que declararlos en la memoria)
+## 9. Limitaciones y supuestos
 
 - CSI perfecta y sincronización perfecta; canal independiente por símbolo OFDM; sin pilotos ni bandas de guarda.
 - Un solo canal ECG (MLII), cuatro clases, MIT-BIH pequeño (47 pacientes) y antiguo (1975-79).
 - CNN entrenada sin errores de canal. El detector QRS propio es una versión didáctica; el experimento principal usa las posiciones de las anotaciones.
 - La clase F tiene pocos latidos y casi todos de pocos pacientes (208 en entrenamiento, 213 en test): su sensibilidad es muy ruidosa. La validación por paciente tiene pocos latidos S y F, así que la selección de época es ruidosa.
-- Resultados con 1 semilla: las diferencias pequeñas entre CNN y SVM pueden ser ruido.
+- Variabilidad del entrenamiento: con 3 semillas, el macro-F1 de referencia va de 0,468 a 0,571 y no es reproducible bit a bit entre ordenadores. Los umbrales se miden respecto a la referencia de cada semilla y salen prácticamente iguales en las tres.
 - **No es un dispositivo médico ni una validación clínica.**
 
 ## 10. Regenerar la guía
@@ -234,4 +265,5 @@ python build_guide.py                    # escribe docs/Guia_Proyecto_ECG_OFDM.p
 
 ## 12. Licencia
 
-Este repositorio **no incluye aún un archivo de licencia**; añade el que corresponda antes de reutilizar o redistribuir el código. Los datos del MIT-BIH tienen su propia licencia (ODC-By 1.0) y su cita obligatoria (arriba).
+El código y los documentos de este repositorio se distribuyen bajo la **licencia MIT** (ver [`LICENSE`](LICENSE)), © 2026 Abel Tamsamani Molina y Alejandro Vargas Salvatierra.
+Los datos de MIT-BIH **no se incluyen**: tienen su propia licencia (Open Data Commons Attribution 1.0) y su cita obligatoria (sección 11).
