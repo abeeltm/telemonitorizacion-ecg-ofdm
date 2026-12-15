@@ -41,7 +41,7 @@ Las clases son las de la norma AAMI EC57: **N** (normal), **S** (ectópico supra
 | Agregación de semillas (`aggregate_results.py`) | Hecha con las 3 semillas de la corrida final | – |
 | Guía en PDF/Word | Hecha y actualizada con la pasada rápida; hay que **actualizar las cifras tras la corrida final** | – |
 | Memoria (`Memoria.ipynb`) | Hecha y ejecutada con los resultados finales y los registros reales de MIT-BIH | – |
-| Presentación | **PENDIENTE** (el guion de 14 diapositivas está en la guía, sección 11) | – |
+| Presentación | Hecha (10 min, plantilla UMA): `docs/presentacion/Presentacion_ECG_OFDM.pdf` y `.pptx` con notas del orador | – |
 
 ## 3. Estructura del repositorio
 
