@@ -16,9 +16,14 @@ for %%V in (3.13 3.12 3.11 3.10) do (
 if not defined PY (
   python -c "import sys; assert (3,10) <= sys.version_info[:2] <= (3,13)" >nul 2>&1 && set "PY=python"
 )
+rem Rutas tipicas de instalacion (por si el PATH aun no se ha actualizado tras instalar)
+for %%V in (313 312 311 310) do (
+  if not defined PY if exist "%LOCALAPPDATA%\Programs\Python\Python%%V\python.exe" set "PY="%LOCALAPPDATA%\Programs\Python\Python%%V\python.exe""
+  if not defined PY if exist "%ProgramFiles%\Python%%V\python.exe" set "PY="%ProgramFiles%\Python%%V\python.exe""
+)
 if not defined PY (
   echo [ERROR] No encuentro Python 3.10 - 3.13. PyTorch no funciona con Python 3.14 en Windows.
-  echo         Instala Python 3.13 desde https://www.python.org/downloads/ y vuelve a ejecutar este archivo.
+  echo         Instala Python 3.13 (por ejemplo: winget install Python.Python.3.13^) y vuelve a ejecutar este archivo.
   pause & exit /b 1
 )
 echo [1/5] Python encontrado: %PY%
