@@ -22,8 +22,8 @@ B.append(dict(t="cover",
     title="Telemonitorización de ECG de extremo a extremo",
     sub="Guía completa del proyecto: de la señal del corazón a la fiabilidad del diagnóstico a través de un enlace OFDM",
     meta=["Asignatura: Inteligencia Artificial aplicada a Comunicaciones y Señales Biomédicas",
-          "Equipo: Abel Tamsamani Molina + compañero/a",
-          "Versión del 7 de diciembre de 2026"]))
+          "Equipo: Abel Tamsamani Molina y Alejandro Vargas Salvatierra",
+          "Versión del 15 de diciembre de 2026 (con los resultados finales)"]))
 PB()
 
 # ======================================================================= 0
@@ -34,10 +34,10 @@ T(["Etiqueta", "Significa", "Ejemplo"],
   [["[VERIFICADO]", "Dato de una fuente que consulté (se cita al final, sección 14).", "MIT-BIH tiene 48 registros, a 360 Hz y 11 bits."],
    ["[SIMULADO]", "Resultado de una simulación mía, reproducible con el código adjunto. No depende de datos clínicos.", "La BER simulada del enlace coincide con la teoría."],
    ["[DISEÑO]", "Decisión nuestra, razonable pero no obligatoria. Hay que justificarla en la defensa.", "Ventana de 200 muestras por latido."],
-   ["[PENDIENTE]", "Resultado que NO existe todavía porque requiere ejecutar con el MIT-BIH real.", "Precisión de la CNN en DS2."]],
+   ["[PENDIENTE]", "Resultado que no existe todavía. En esta versión ya no queda ninguno: todos los resultados están en la sección 10.", "-"]],
   w=[0.17, 0.45, 0.38])
-BOX("Estado de los resultados (7 de diciembre de 2026)",
-    "Hay **una pasada rápida con el MIT-BIH real** (1 semilla, latidos N de test limitados a 3000, rejilla de Eb/N0 de 4 dB, sección 10.1 y carpeta `results/pasada_rapida`). Sus números son reales pero **orientativos**: la **corrida final** (3 semillas, rejilla fina, rango ancho para Rayleigh) **sigue pendiente [PENDIENTE]** y es la que debe ir a la memoria. Mi entorno no puede descargar de PhysioNet; los datos los aportó el equipo (carpeta `mit-bih-arrhythmia-database-1.0.0`). Importante: **los números del apartado 9.4 (prueba de humo) vienen de señal sintética y no deben aparecer en la memoria**.", "warn")
+BOX("Estado de los resultados (15 de diciembre de 2026)",
+    "**El proyecto está terminado.** La **corrida final** con el MIT-BIH real (3 semillas, 19 valores de Eb/N0 entre 0 y 40 dB, carpeta `results/final`) está en la sección 10.2 y las **dos mejoras** (mitigación en el receptor y protección desigual de errores) en la 10.3. La **pasada rápida** (1 semilla, rejilla de 4 dB, sección 10.1) se conserva como orientativa: sirvió para preparar la corrida final, pero **las cifras que valen son las de 10.2 y 10.3**, que son también las de la memoria (`Memoria.ipynb`) y la presentación (`docs/presentacion/`). Importante: **los números del apartado 9.4 (prueba de humo) vienen de señal sintética y no son resultados**.", "warn")
 
 H2("Resumen en diez líneas")
 OL(["Vamos a simular un **telemonitor de ECG**: un dispositivo en el paciente que filtra la señal, detecta cada latido, lo digitaliza y lo envía por un enlace inalámbrico OFDM a un servidor, donde una red neuronal lo clasifica.",
@@ -48,7 +48,7 @@ OL(["Vamos a simular un **telemonitor de ECG**: un dispositivo en el paciente qu
     "El resultado central es una curva **calidad del diagnóstico vs BER/Eb/N0** y un **umbral de fiabilidad**: a partir de qué calidad de canal el diagnóstico deja de ser fiable.",
     "Un latido ocupa 2200 bits (200 muestras x 11 bits): por eso incluso BER pequeñas lo estropean. A BER = 1e-4 ya hay un 20 % de latidos con algún bit erróneo (cálculo exacto en 7.3).",
     "Un bit del extremo alto (MSB) mal recibido vale 5 mV de error, unas cuatro o cinco veces el pico R del latido de ejemplo (~1.1 mV): hay que explicar cómo afecta y cómo se podría proteger.",
-    "Se compara la CNN con un clasificador clásico (PCA + SVM) para conectar el proyecto con el temario (Temas 3 y 6). Como opción (`--rr`) se añaden 5 rasgos de intervalo RR, que suben el macro-F1 de referencia de 0.46 a 0.62 en la pasada rápida (sección 5.7).",
+    "Se compara la CNN con un clasificador clásico (PCA + SVM) para conectar el proyecto con el temario (Temas 3 y 6). Como opción (`--rr`) se añaden 5 rasgos de intervalo RR, que mejoran sobre todo la clase S: en la corrida final su sensibilidad media pasa a 0.26, frente a 0.08 sin RR en la pasada rápida (sección 5.7).",
     "Todo lo que es decisión nuestra (umbrales, tamaños, supuestos del canal) se declara como tal: en la defensa vale más reconocer un supuesto que esconderlo."])
 PB()
 
@@ -208,13 +208,13 @@ UL(["**Test de permutación (Tema 4)**: barajad las etiquetas de entrenamiento y
     "**Curva de aprendizaje (Tema 4)**: entrenad con 10 %, 25 %, 50 %, 100 % de DS1 y mirad si el macro-F1 en validación sigue subiendo (¿faltan datos?).",
     "**Línea base trivial**: un clasificador que siempre dice N. Vuestro modelo tiene que batirlo claramente en macro-F1 (no en exactitud)."])
 H2("5.6 Baseline clásico: PCA + SVM (conexión con los Temas 3 y 6)")
-P("Con `--also_svm` el experimento entrena además un **PCA a 15 componentes + SVM con kernel RBF** (pesos de clase balanceados, entrenado con un máximo de 2000 latidos por clase para que sea rápido [DISEÑO]) y lo evalúa sobre **exactamente las mismas señales recibidas** que la CNN. Así la comparación es justa y permite responder: ¿la CNN es más o menos robusta al canal que un método clásico? [PENDIENTE]. El script imprime la varianza explicada por los 15 componentes (en la prueba con señal sintética salió 0.96, valor sin significado clínico).")
+P("Con `--also_svm` el experimento entrena además un **PCA a 15 componentes + SVM con kernel RBF** (pesos de clase balanceados, entrenado con un máximo de 2000 latidos por clase para que sea rápido [DISEÑO]) y lo evalúa sobre **exactamente las mismas señales recibidas** que la CNN. Así la comparación es justa y permite responder: ¿la CNN es más o menos robusta al canal que un método clásico? **Resultado (sección 10.2): sin canal rinden igual, pero el PCA+SVM se degrada menos con el canal.** El script imprime la varianza explicada por los 15 componentes (en la prueba con señal sintética salió 0.96, valor sin significado clínico).")
 H2("5.7 Qué literatura conviene citar [VERIFICADO]")
 UL(["**de Chazal, O'Dwyer, Reilly (2004), IEEE TBME 51(7):1196-1206.** Origen de la partición DS1/DS2 y de la clasificación AAMI con 44 registros. Para la clase SVEB comunican, en su segundo conjunto, sensibilidad 75.9 %, valor predictivo positivo 38.5 % y tasa de falsos positivos 4.7 %. Muestra que **la clase S es difícil** incluso con rasgos diseñados a mano y datos RR.",
     "**Kiranyaz, Ince, Gabbouj (2016), IEEE TBME, DOI 10.1109/TBME.2015.2468589.** CNN 1D adaptativa y específica por paciente para clasificación y monitorización ECG en tiempo real; fusiona extracción de características y clasificación en una sola red.",
     "Trabajos recientes con CNN 1D en MIT-BIH comunican exactitudes cercanas al 99 %. **Cuidado al comparar**: esas cifras dependen mucho del protocolo (mezclar pacientes o no) y de la métrica; con latidos de pacientes mezclados y exactitud global se obtienen números mucho mejores que con DS1/DS2 y macro-F1. En la defensa explicad por qué vuestros números pueden ser menores y por qué son los honestos."])
 BOX("Limitación importante de nuestro clasificador (y cómo se mide)",
-    "Sin RR, la CNN solo ve la **forma del latido** (200 muestras) y no los intervalos RR (distancia al latido anterior y siguiente), que son las características que más ayudan a distinguir S de N porque estos latidos llegan antes de lo esperado. En la pasada rápida **sin RR** la sensibilidad de S fue 0.08 y la del registro 232 (1382 latidos S, el 75 % de los S de DS2) fue 0.00. Con la opción `--rr` (5 rasgos: RR previo, RR siguiente, sus cocientes con la media local de 10 latidos y esa media) el macro-F1 de referencia pasó de 0.462 a 0.619 y la sensibilidad de S de 0.08 a 0.53 [SIMULADO sobre MIT-BIH real; 1 semilla]. **Supuesto [DISEÑO]**: los RR se calculan con los instantes de llegada de los paquetes y **no viajan por el enlace**, así que se suponen sin errores (un `post-RR` exige esperar al latido siguiente: es análisis offline).", "info")
+    "Sin RR, la CNN solo ve la **forma del latido** (200 muestras) y no los intervalos RR (distancia al latido anterior y siguiente), que son las características que más ayudan a distinguir S de N porque estos latidos llegan antes de lo esperado. En la pasada rápida **sin RR** la sensibilidad de S fue 0.08 y la del registro 232 (1382 latidos S, el 75 % de los S de DS2) fue 0.00. Con la opción `--rr` (5 rasgos: RR previo, RR siguiente, sus cocientes con la media local de 10 latidos y esa media) el macro-F1 de referencia pasó de 0.462 a 0.619 y la sensibilidad de S de 0.08 a 0.53 [SIMULADO sobre MIT-BIH real; 1 semilla]. En la **corrida final** (3 semillas, con RR) la referencia es más baja y variable: macro-F1 0.525 ± 0.043 y sensibilidad de S entre 0.21 y 0.31 (sección 10.2). **Supuesto [DISEÑO]**: los RR se calculan con los instantes de llegada de los paquetes y **no viajan por el enlace**, así que se suponen sin errores (un `post-RR` exige esperar al latido siguiente: es análisis offline).", "info")
 PB()
 
 # ======================================================================= 6
@@ -284,7 +284,12 @@ OL(["**H1**: la codificación convolucional desplaza el umbral de fiabilidad var
     "**H3**: la curva calidad-vs-BER tiene forma de **acantilado** (cae de golpe en un rango estrecho de BER) porque cada paquete tiene 2200 bits y los errores en bits altos son muy destructivos.",
     "**H4**: el z-score en el receptor empeora el efecto de un MSB erróneo (Figura 6); un filtro de mediana o el recorte de valores fuera de rango en el receptor podría mitigarlo.",
     "**H5**: la CNN y el PCA+SVM degradan de forma distinta; no sabemos cuál es más robusta."])
-P("**Estado tras la pasada rápida [SIMULADO, 1 semilla, orientativo]**: H1 apoyada (el umbral con código es varios dB menor; la rejilla de 4 dB no permite cuantificar cuántos); H2 consistente (Rayleigh sin código no alcanza la referencia a 20 dB); H3 no confirmada ni refutada (faltan puntos en la zona de transición); H4 sin probar; H5 indeterminada (con RR la CNN y el SVM empatan; sin RR el SVM es mejor).")
+P("**Resultado con la corrida final y las mejoras [SIMULADO sobre MIT-BIH real, 3 semillas]** (detalle en 10.2 y 10.3):")
+UL(["**H1 apoyada**: el código baja el umbral de 8 a 3 dB en AWGN (-5 dB) y de 29.3 a 6 dB en Rayleigh (unos -23 dB).",
+    "**H2 apoyada**: en Rayleigh sin código el umbral está en 29.3 dB (32, 28 y 28 dB según la semilla).",
+    "**H3 consistente**: el macro-F1 es igual que sin canal hasta BER del orden de 1e-5 y cae en el intervalo de 1e-4 a 1e-2; el 56 % de la caída total ocurre entre dos intervalos de una década de BER.",
+    "**H4 apoyada**: sin código, la mitigación en el receptor baja el umbral de 8 a 4.7 dB en AWGN y de 30.7 a 14.7 dB en Rayleigh.",
+    "**H5**: sin canal la CNN y el PCA+SVM rinden igual, pero **el PCA+SVM se degrada menos** con el canal (umbral más bajo en los cuatro casos)."])
 P("Estas hipótesis se escriben **antes** de ver los resultados. Cuando tengáis los datos, decid con claridad cuáles se confirman y cuáles no: refutar una hipótesis es un resultado perfectamente válido.")
 PB()
 
@@ -349,7 +354,8 @@ P("Imprime una línea por registro (canal usado, latidos y reparto por clase) y 
 H2("9.7 Primera pasada rápida y corrida completa")
 CODE("# primera pasada (para depurar), con y sin intervalos RR:\npython run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --ebn0 0 4 8 12 16 20 --also_svm --out res_rr\npython run_experiment.py --data_dir mitdb --n_cap 3000 --epochs 15 --ebn0 0 4 8 12 16 20 --also_svm --out res_sin_rr\n\n# corrida final (para la memoria), una por semilla, con rejilla fina:\npython run_experiment.py --data_dir mitdb --rr --n_cap 3000 --epochs 15 --also_svm --seed 0 --out res_final_s0 `\n    --ebn0 0 2 3 4 5 6 7 8 9 10 12 14 16 20 24 28 32 36 40\n(repetir con --seed 1 --out res_final_s1 y --seed 2 --out res_final_s2)")
 P("El acento grave (`) al final de la primera línea es la continuación de línea de PowerShell; en Linux/macOS usad la barra invertida.")
-P("**Cuánto tarda (estimación orientativa [SIMULADO])**: en mi equipo de 2 hilos de CPU, una época con 32 000 latidos tarda unos 6 s, y simular 1000 latidos por el enlace Rayleigh tarda unos 0.3 s sin codificar y unos 3 s con Viterbi. Extrapolando al test completo de DS2 (unos 49 700 latidos), cada punto codificado cuesta del orden de 2.5 minutos y la barrida de 11 valores de Eb/N0 en los 4 casos, alrededor de una hora solo en el enlace; el predictor SVM y la CNN añaden tiempo, así que contad entre una y dos horas. Con `--n_cap 3000` es aproximadamente una sexta parte. Vuestro ordenador dará otros tiempos. Dejad la corrida completa lanzada mientras escribís la memoria.")
+P("**Atajo**: `run_final.ps1` (Windows) o `run_final.sh` (Linux/macOS) lanzan las tres semillas y la agregación de una vez, con la salida en `results/final/s0`, `s1` y `s2`. En Windows basta con hacer doble clic en `ejecutar_todo.bat` (prepara el entorno, descarga los datos y lanza la corrida final) y después en `ejecutar_mejoras.bat` (evalúa las mejoras y ejecuta la memoria).")
+P("**Cuánto tarda (estimación orientativa [SIMULADO])**: en mi equipo de 2 hilos de CPU, una época con 32 000 latidos tarda unos 6 s, y simular 1000 latidos por el enlace Rayleigh tarda unos 0.3 s sin codificar y unos 3 s con Viterbi. Extrapolando al test completo de DS2 (unos 49 700 latidos), cada punto codificado cuesta del orden de 2.5 minutos y la barrida de 11 valores de Eb/N0 en los 4 casos, alrededor de una hora solo en el enlace; el predictor SVM y la CNN añaden tiempo, así que contad entre una y dos horas. Con `--n_cap 3000` es aproximadamente una sexta parte. Vuestro ordenador dará otros tiempos. **Tiempo medido en la corrida final real** (Windows, CPU, `--n_cap 3000`, 19 valores de Eb/N0): unos 25 minutos por semilla, alrededor de 1 h 15 min las tres; la evaluación de las mejoras, entre 15 y 23 minutos por semilla.")
 H2("9.8 Qué produce y cómo leerlo")
 T(["Archivo en la carpeta de resultados", "Qué es", "Cómo usarlo"],
   [["resultados.json", "Todas las métricas por punto, matrices de confusión, referencia", "Fuente de todas las tablas de la memoria."],
@@ -366,7 +372,7 @@ T(["Síntoma", "Causa probable", "Solución"],
    ["`ModuleNotFoundError`", "Entorno virtual sin activar", "Activad `.venv` y reinstalad `requirements.txt`."],
    ["Memoria insuficiente en el enlace", "Lote demasiado grande", "Bajad `chunk` en `through_link` (250 por defecto)."],
    ["Todo da la misma clase", "Entrenamiento sin pesos o pocas épocas", "Mirad el reparto por clase impreso y el macro-F1 de validación por época."],
-   ["Macro-F1 de referencia muy bajo en S", "Esperable: S se parece a N y la CNN no ve intervalos RR", "No es un fallo; explicadlo y valorad la extensión de añadir RR (13)."]],
+   ["Macro-F1 de referencia muy bajo en S", "Esperable: S se parece a N y la CNN no ve intervalos RR", "No es un fallo; usad `--rr` (sección 5.7), como en la corrida final."]],
   w=[0.3, 0.33, 0.37], small=True)
 H2("9.10 Cómo modificar el experimento")
 UL(["Modulación: `--mod qpsk`.", "Rango de Eb/N0: `--ebn0 0 3 6 9 12 15 18`.", "Tolerancia del umbral: `--tol 0.05`.",
@@ -395,7 +401,7 @@ UL(["**La BER simulada sin codificar coincide con la teoría** en AWGN (por ejem
     "**A 0 dB la codificación empeora**: AWGN 0.160 con código frente a 0.0788 sin código; Rayleigh 0.355 frente a 0.146. Es el **efecto umbral** del código: por debajo de cierto Eb/N0, el decodificador recibe demasiados errores y se equivoca más que sin código. Además, al codificar con tasa 1/2 y fijar Eb/N0, cada bit codificado recibe la mitad de energía.",
     "BPSK y QPSK (Gray) dan la misma BER para el mismo Eb/N0, como predice la teoría."])
 H2("10.1 Resultados de la pasada rápida (MIT-BIH real, 1 semilla) [SIMULADO]")
-P("Calculados con `run_experiment.py --rr --n_cap 3000 --epochs 15 --ebn0 0 4 8 12 16 20 --also_svm` (CNN con RR; el registro completo de salida está en `results/pasada_rapida/con_rr/log.txt`). **Son orientativos**: 1 semilla, test con N limitado a 3000 latidos y rejilla de 4 dB, así que el umbral solo se conoce con esa resolución. La corrida final con 3 semillas y rejilla fina sigue **[PENDIENTE]**.")
+P("Calculados con `run_experiment.py --rr --n_cap 3000 --epochs 15 --ebn0 0 4 8 12 16 20 --also_svm` (CNN con RR; el registro completo de salida está en `results/pasada_rapida/con_rr/log.txt`). **Son orientativos**: 1 semilla, test con N limitado a 3000 latidos y rejilla de 4 dB, así que el umbral solo se conoce con esa resolución. **Las cifras definitivas son las de la corrida final (10.2).**")
 import json as _j, os as _o
 _p = "results/pasada_rapida/con_rr/resultados.json"
 if _o.path.exists(_p):
@@ -412,27 +418,75 @@ if _o.path.exists(_p):
                 _rows.append([f"{_nm} {_cn}", f"{_ref:.3f}", f"{_x['ebn0']:.0f} dB", "0 errores" if _x["ber"] == 0 else f"{_x['ber']:.1e}", f"{_x['recall'][2]:.2f}", f"{_x['recall'][1]:.2f}"])
     T(["Caso", "Referencia sin canal (macro-F1)", "Eb/N0 umbral (tol 0.02)", "BER en el umbral", "Recall V en el umbral", "Recall S en el umbral"], _rows, small=True)
 P("Lectura prudente: (1) la **codificación mueve el umbral** (AWGN: 4 dB con código frente a 12 dB sin él, y a 8 dB sin código la pérdida es de 0.022, justo por encima de la tolerancia; Rayleigh: 8 dB con código y sin código no se alcanza en 20 dB, con BER 2.5e-03 a 20 dB, lo que concuerda con la teoría 1/(4g)). (2) El macro-F1 se mantiene en la referencia mientras la BER sea del orden de 1e-5 y cae hacia 0.24 en BER del orden de 1e-2; **la forma exacta de la transición (hipótesis H3) no se puede confirmar con uno o dos puntos en esa zona**. (3) El umbral depende de la tolerancia: con una rejilla más fina puede moverse. (4) Con RR, CNN y PCA+SVM quedan empatados (0.619 frente a 0.627 en la referencia); **sin RR el SVM salió mejor** (0.507 frente a 0.462). No se puede afirmar que la CNN gane.")
+
+H2("10.2 Resultados de la corrida final (MIT-BIH real, 3 semillas) [SIMULADO]")
+P("Calculados con `run_final.ps1`: `run_experiment.py --rr --n_cap 3000 --epochs 15 --also_svm` con las semillas 0, 1 y 2 y la rejilla de Eb/N0 0, 2, 3, ..., 10, 12, 14, 16, 20, 24, ..., 40 dB (19 valores). Salida completa en `results/final/` (resumen agregado en `results/final/resumen.md`). Cada umbral se mide frente a la referencia sin canal **de su propia semilla**.")
+_F = sorted(_o.path.join("results/final", d, "resultados.json") for d in (_o.listdir("results/final") if _o.path.isdir("results/final") else []) if d.startswith("s"))
+_F = [x for x in _F if _o.path.exists(x)]
+if _F:
+    _R = [_j.load(open(x)) for x in _F]
+    def _ser(r, ch, c, key="macro_f1"):
+        pts = sorted([x for x in r["rows"] if x["channel"] == ch and x["coded"] == c], key=lambda x: x["ebn0"])
+        return pts, [x[key] for x in pts]
+    def _umb(r, ch, c, key="macro_f1", ref="reference"):
+        pts, f = _ser(r, ch, c, key); ok = [v >= r[ref]["macro_f1"] - 0.02 for v in f]
+        i = next((k for k in range(len(pts)) if all(ok[k:])), None)
+        return (None, None) if i is None else (pts[i]["ebn0"], pts[i]["ber"])
+    _refs = [r["reference"]["macro_f1"] for r in _R]; _svm = [r["reference_svm"]["macro_f1"] for r in _R]
+    _m = lambda v: sum(v) / len(v)
+    _sd = lambda v: (sum((x - _m(v)) ** 2 for x in v) / len(v)) ** 0.5
+    P(f"**Referencia sin canal** (DS2, con RR): macro-F1 de la CNN **{_m(_refs):.3f} ± {_sd(_refs):.3f}** (por semilla: {', '.join(f'{x:.3f}' for x in _refs)}); PCA+SVM {_m(_svm):.3f} ± {_sd(_svm):.3f}. Sensibilidad media de la CNN por clase N / S / V / F: " + " / ".join(f"{_m([r['reference']['recall'][k] for r in _R]):.2f}" for k in range(4)) + ".")
+    _rows = []
+    for _ch, _nm in (("awgn", "AWGN"), ("rayleigh", "Rayleigh")):
+        for _c, _cn in ((False, "sin código"), (True, "con código")):
+            _u = [_umb(r, _ch, _c) for r in _R]; _us = [_umb(r, _ch, _c, "svm_macro_f1", "reference_svm") for r in _R]
+            _e = [x[0] for x in _u]; _b = [x[1] for x in _u]; _es = [x[0] for x in _us]
+            _rows.append([f"{_nm} {_cn}", ", ".join("-" if x is None else f"{x:g}" for x in _e),
+                          "no se alcanza" if None in _e else f"{_m(_e):.1f} dB",
+                          "-" if None in _b else ("0 errores" if _m(_b) == 0 else f"{_m(_b):.1e}"),
+                          "no se alcanza" if None in _es else f"{_m(_es):.1f} dB"])
+    T(["Caso", "Umbral CNN por semilla (dB)", "Umbral CNN (media)", "BER media en el umbral", "Umbral PCA+SVM (media)"], _rows, small=True)
+IMG("results/final/fig_f1_vs_ber_media.png", 15, "Figura 9. Macro-F1 de la CNN frente a la BER en los cuatro casos (media de las 3 semillas). Las curvas casi coinciden: lo que decide el diagnóstico es la BER.")
+P("Lectura: (1) **la codificación es la decisión de diseño clave**: baja el umbral 5 dB en AWGN y unos 23 dB en Rayleigh; en Rayleigh sin código la BER solo cae como 1/(4g) y hacen falta casi 30 dB. (2) **El diagnóstico depende de la BER**: es igual que sin canal hasta BER del orden de 1e-5 y se desploma entre 1e-4 y 1e-2 (con BER = 1e-3, alrededor del 18 % de los latidos tiene algún MSB erróneo; con 1e-2, el 87 %). A igual BER, los casos con código quedan ligeramente por encima: probablemente porque tras el Viterbi los errores llegan en ráfagas y dañan menos latidos. (3) **Los umbrales son muy estables entre semillas** aunque la referencia no lo sea: la referencia va de 0.468 a 0.571 porque la validación tiene muy pocos latidos S y F, y el entrenamiento no es reproducible bit a bit entre ordenadores (la pasada rápida, con la misma semilla en otro equipo, dio 0.619). (4) **El PCA+SVM se degrada menos que la CNN**; una explicación probable es que la PCA reparte un pico aislado entre 15 componentes suaves, mientras que los filtros locales de la CNN responden con fuerza a él.")
+
+H2("10.3 Mejoras: mitigación en el receptor y protección desigual (UEP) [SIMULADO]")
+P("Las dos atacan el mecanismo de 7.2 (los bits altos). **Mitigación** (`mejoras.mitigar`): antes del z-score, cada muestra que se aleja más de 0.5 mV de la mediana de ella y sus dos vecinas se sustituye por esa mediana (filtro de Hampel simplificado); no añade bits. **UEP** (`mejoras.UEPLink`): el código convolucional protege solo los 4 bits más significativos de cada muestra (errores de 0.625 mV o más) y los 7 bajos van sin código: 2 x (4 x 200 + 6) + 7 x 200 = 3012 bits por latido, frente a 2200 sin código y 4412 con código completo. Se evalúan con `run_mejoras.py` usando **las mismas CNN ya entrenadas y el mismo test** de cada semilla (el script comprueba que la referencia coincide).")
+_M = [x.replace("resultados.json", "mejoras.json") for x in _F]
+_M = [x for x in _M if _o.path.exists(x)]
+if _M and _F:
+    _MJ = [_j.load(open(x)) for x in _M]
+    def _um(m, ch, esq):
+        pts = sorted([x for x in m["rows"] if x["channel"] == ch and x["esquema"] == esq], key=lambda x: x["ebn0"])
+        ok = [x["macro_f1"] >= m["reference"]["macro_f1"] - 0.02 for x in pts]
+        i = next((k for k in range(len(pts)) if all(ok[k:])), None)
+        return None if i is None else pts[i]["ebn0"]
+    def _cell(v): return "no se alcanza" if None in v else f"{_m(v):.1f} dB"
+    _rows = []
+    for _esq, _nm, _bits in (("sin_codigo", "Sin código", 2200), ("sin_codigo+mitig", "Sin código + mitigación", 2200), ("uep", "UEP (4 bits altos)", 3012), ("uep+mitig", "UEP + mitigación", 3012)):
+        _rows.append([_nm, str(_bits)] + [_cell([_um(m, ch, _esq) for m in _MJ]) for ch in ("awgn", "rayleigh")])
+    _rows.append(["Código completo (corrida final)", "4412"] + [_cell([_umb(r, ch, True)[0] for r in _R]) for ch in ("awgn", "rayleigh")])
+    T(["Esquema", "Bits por latido", "Umbral AWGN (media)", "Umbral Rayleigh (media)"], _rows, small=True)
+P("Lectura: (1) **La UEP consigue el 86-87 % de la ganancia en dB del código completo con un 32 % menos de bits.** Proteger solo lo que importa aprovecha mejor la redundancia; a cambio, los bits bajos llegan con algo más de BER que sin código (pierden 1.36 dB de Es/N0). (2) **La mitigación, sin código, baja el umbral un 41 % en AWGN y un 52 % en Rayleigh sin transmitir ni un bit más**, y no modifica ninguna muestra del ECG limpio (la referencia sin canal no cambia). (3) **Juntas no se suman**: con UEP los bits altos ya llegan protegidos y los errores que quedan caen en bits bajos (0.31 mV o menos), por debajo del umbral de 0.5 mV de la mitigación. (4) La fila 'sin código' es otra realización del ruido: da 30.7 dB en Rayleigh frente a 29.3 dB de la corrida final.")
 PB()
 
 # ======================================================================= 11
-H1("11. Guion de la presentación")
-P("Propuesta de 14 diapositivas pensada para unos 15 minutos [DISEÑO; no sé la duración exacta que os piden: si son menos, fusionad 3 con 4, 7 con 8 y quitad la 12]. Regla: **una idea por diapositiva y una figura que se explique sola**. Las notas dicen qué contar.")
-T(["#", "Título", "Qué se ve", "Qué se dice"],
-  [["1", "Portada", "Título, nombres, asignatura", "El proyecto en una frase: ¿cuándo deja de ser fiable un diagnóstico de ECG enviado por un enlace inalámbrico?"],
-   ["2", "Motivación", "Esquema de telemonitorización", "Telemonitorización: el ECG viaja del paciente al médico. Si el canal degrada la señal, el diagnóstico automático puede fallar sin que nadie lo note."],
-   ["3", "Pregunta y objetivo", "La pregunta de 1.1", "Dos mundos (biomédica y comunicaciones) conectados por el bit."],
-   ["4", "Arquitectura", "Figura 1", "Recorrer el diagrama de izquierda a derecha, dejando claro qué hace el transmisor, el enlace y el receptor."],
-   ["5", "Datos: MIT-BIH", "Datos clave y Figura 2", "48 registros, 47 sujetos, 360 Hz, 11 bits, anotado por cardiólogos. Clases AAMI N, S, V, F."],
-   ["6", "Protocolo", "DS1/DS2 y tabla de latidos", "Partición inter-paciente (evita fuga de datos). Desbalance: 89 % de N en DS2, por eso macro-F1 y no exactitud."],
-   ["7", "Preprocesado", "Figura 3", "Línea base (0.5 Hz), red (notch), QRS (Pan-Tompkins) y ventana de 200 muestras."],
-   ["8", "Clasificador", "Figura 4 + baseline PCA+SVM", "CNN 1D de unos 112 mil parámetros; pesos de clase; comparación con un método clásico del temario."],
-   ["9", "Enlace OFDM", "Figura 5", "Por qué OFDM, para qué el prefijo cíclico, los dos canales, codificación convolucional con Viterbi."],
-   ["10", "Validación del simulador", "Figura 8", "Nuestra BER coincide con la teoría: confiamos en el simulador. Efecto de la codificación."],
-   ["11", "El puente bits-ECG", "Figuras 6 y 7", "Un latido son 2200 bits; un MSB erróneo son 5 mV. Por eso BER pequeñas ya duelen."],
-   ["12", "Resultados [PENDIENTE]", "fig3_f1_vs_ber y fig2", "La curva calidad vs BER, el umbral de fiabilidad con y sin código, CNN frente a SVM."],
-   ["13", "Limitaciones y trabajo futuro", "Lista corta", "CSI perfecta, un solo canal, sin intervalos RR. Siguientes pasos: estimación de canal, entrenar con canal, protección desigual de bits."],
-   ["14", "Conclusiones", "3 mensajes", "(1) El canal importa: el umbral existe y se puede medir. (2) La codificación lo mueve X dB (rellenar con vuestro dato). (3) La metodología (inter-paciente, macro-F1) es lo que da credibilidad."]],
-  w=[0.05, 0.19, 0.24, 0.52], small=True)
+H1("11. La presentación")
+P("La presentación está hecha: `docs/presentacion/Presentacion_ECG_OFDM.pdf` (para proyectar) y `.pptx` (con **notas del orador** y el tiempo de cada diapositiva). Son 13 diapositivas con la plantilla de la UMA, pensadas para **unos 10 minutos**; todas las cifras y figuras salen de `results/final/`. Un reparto natural entre los dos: hasta la diapositiva 7 (planteamiento y método) uno, y desde la 8 (resultados) el otro.")
+T(["#", "Título", "Idea que hay que transmitir"],
+  [["1", "Portada", "El proyecto en una frase: ¿cuándo deja de ser fiable un diagnóstico de ECG enviado por radio?"],
+   ["2", "Motivación y pregunta", "Telemonitorización + IA en el servidor + un canal que mete errores. Respuesta corta: manda la BER y hay que proteger los bits altos."],
+   ["3", "Sistema de extremo a extremo", "La cadena completa y el diseño del experimento: entrenar con ECG limpio y evaluar con el ECG que ha pasado por el canal."],
+   ["4", "Datos y protocolo", "MIT-BIH, clases AAMI, partición inter-paciente y por qué macro-F1 (89 % de latidos normales)."],
+   ["5", "Procesado y clasificadores", "Filtros, ventana, rasgos RR, detector QRS (Se 0.988); CNN 1D frente a PCA+SVM."],
+   ["6", "Un bit puede destruir un latido", "Un MSB erróneo son 5 mV y el z-score aplasta el latido; 18 % de latidos afectados con BER 1e-3 y 87 % con 1e-2."],
+   ["7", "Enlace OFDM validado", "OFDM + código de Wi-Fi + Viterbi; la BER simulada coincide con la teoría."],
+   ["8", "Clasificación sin canal", "0.525 ± 0.043 (CNN) y 0.522 (PCA+SVM); variabilidad entre semillas explicada."],
+   ["9", "El diagnóstico depende de la BER", "Las cuatro curvas coinciden; caída entre 1e-4 y 1e-2."],
+   ["10", "Umbral de fiabilidad", "El código ahorra 5 dB (AWGN) y 23 dB (Rayleigh); el PCA+SVM se degrada menos."],
+   ["11", "Mejoras: UEP y mitigación", "UEP: 86-87 % de la ganancia con un 32 % menos de bits; mitigación: -41 % / -52 % de umbral sin bits extra."],
+   ["12", "Hipótesis y conclusiones", "H1-H5 contrastadas y el mensaje principal; limitaciones en una línea."],
+   ["13", "Cierre", "Nombres y enlace al repositorio."]],
+  w=[0.05, 0.27, 0.68], small=True)
 BOX("Consejos de defensa de un profesor",
     "(1) Mostrad primero lo que **funciona y está validado** (simulador) y después lo que **concluís**. (2) Poned en cada gráfica los ejes con unidades y la leyenda legible. (3) Si algo no sale como esperabais (H2, H5...), decidlo con naturalidad: es ciencia. (4) Practicad responder a las preguntas de la sección 12 en voz alta, las dos personas la parte del otro.", "info")
 PB()
@@ -462,7 +516,7 @@ QA = [
  ("¿Por qué 11 bits por muestra?",
   "Porque es la resolución nativa del MIT-BIH (11 bits sobre 10 mV): así no añadimos pérdida de cuantización respecto a los datos originales. Menos bits reducirían el tráfico, a costa de más error de cuantización: es una extensión."),
  ("Un solo bit erróneo, ¿importa?",
-  "Depende de su peso. Un error en el MSB desplaza la muestra 5 mV, varias veces el pico R, y tras el z-score del receptor puede aplastar todo el latido; uno en el LSB (4.88 microvoltios) es irrelevante. Por eso proponemos como extensión proteger más los bits altos (protección desigual)."),
+  "Depende de su peso. Un error en el MSB desplaza la muestra 5 mV, varias veces el pico R, y tras el z-score del receptor puede aplastar todo el latido; uno en el LSB (4.88 microvoltios) es irrelevante. Por eso probamos a proteger solo los bits altos (UEP): consigue el 86-87 % de la ganancia del código completo con un 32 % menos de bits (10.3)."),
  ("¿Por qué normalizáis con z-score por latido y por qué en el receptor?",
   "Para que la red no dependa de la amplitud de cada paciente y para estabilizar el entrenamiento (Tema 2). Se hace en el receptor para que el dispositivo transmita los mV directamente. Como contrapartida, un valor extremo por error de bit domina la desviación típica."),
  ("¿Por qué una CNN 1D y no una red totalmente conectada o un SVM?",
@@ -486,11 +540,17 @@ QA = [
  ("¿Por qué añadís intervalos RR si el proyecto trata del enlace?",
   "Porque sin ellos el clasificador de referencia es demasiado flojo en la clase S (sensibilidad 0.08) y el umbral de fiabilidad se mediría contra una referencia mala. Con RR la referencia mejora (macro-F1 de 0.46 a 0.62 en la pasada rápida). Declaramos el supuesto de que los RR salen de los instantes de llegada de los paquetes y no viajan por el enlace."),
  ("¿Cuáles son las limitaciones principales?",
-  "CSI y sincronización perfectas, canal simulado, un solo canal ECG, cuatro clases, MIT-BIH pequeño y antiguo, clasificador sin intervalos RR, pocas repeticiones. Y no es una validación clínica ni un dispositivo médico."),
+  "CSI y sincronización perfectas, canal simulado, picos R tomados de las anotaciones, un solo canal ECG, cuatro clases, MIT-BIH pequeño y antiguo, pocos latidos S y F (la referencia varía entre semillas) y la CNN entrenada sin errores de canal. Y no es una validación clínica ni un dispositivo médico."),
  ("¿Serviría en tiempo real en un dispositivo?",
   "No lo hemos medido. La red es pequeña (unos 112 mil parámetros), lo que es favorable, y hay trabajos que usan CNN 1D para monitorización en tiempo real; pero habría que medir latencia y consumo y usar filtros causales."),
  ("¿Qué mejorarías con más tiempo?",
-  "Estimación de canal con pilotos en vez de CSI perfecta, entrenar la CNN con señales degradadas por el canal, protección desigual de los bits más significativos, añadir intervalos RR como entrada y más modulaciones."),
+  "Estimación de canal con pilotos en vez de CSI perfecta, entrenar la CNN con señales degradadas por el canal, usar el detector QRS propio en toda la cadena y validación cruzada por paciente para que la comparación CNN frente a SVM sea más sólida. Los intervalos RR, la protección desigual y la mitigación en el receptor ya están hechos."),
+ ("¿Por qué la referencia de la corrida final (0.525) es más baja que la de la pasada rápida (0.619)?",
+  "Porque el entrenamiento no es reproducible bit a bit entre ordenadores y la época se elige con una validación que tiene muy pocos latidos S y F: pequeñas diferencias cambian mucho el macro-F1 de esas clases. Por eso damos media y desviación de 3 semillas (de 0.468 a 0.571) y medimos cada umbral frente a la referencia de su propia semilla. Los umbrales salen casi iguales en las tres semillas: la conclusión sobre el canal es sólida aunque el clasificador varíe."),
+ ("¿Por qué el PCA+SVM aguanta mejor el canal que la CNN?",
+  "No lo hemos aislado, pero la explicación más probable es que la PCA proyecta el latido sobre 15 componentes suaves: un pico de una sola muestra se reparte entre ellas y pesa poco. Los filtros convolucionales de la CNN son locales y responden con fuerza a un pico. Sin canal rinden igual; con canal, el umbral del SVM es más bajo en los cuatro casos."),
+ ("¿Qué es la protección desigual (UEP) y cuánto gana?",
+  "Codificar solo los bits que importan: los 4 más significativos de cada muestra, cuyo error es de 0.625 mV o más. Son 3012 bits por latido frente a 4412 con código completo. Consigue el 86-87 % de la ganancia en dB del código completo: umbral de 3.7 dB en AWGN y 9.3 dB en Rayleigh, frente a 3 y 6 dB con código completo y 8 y unos 30 dB sin código."),
  ("Vuestra CNN saca menos que el 99 % de otros artículos. ¿Por qué?",
   "Porque evaluamos inter-paciente (DS1/DS2) y con macro-F1; muchos artículos mezclan latidos de los mismos pacientes o reportan exactitud global, que con un 89 % de latidos normales es optimista. Nuestro protocolo es más exigente y más fiel al uso real."),
 ]
@@ -499,18 +559,18 @@ for i, (q, a) in enumerate(QA, 1):
 PB()
 
 # ======================================================================= 13
-H1("13. Extensiones si os sobra tiempo (ordenadas por rendimiento/esfuerzo)")
+H1("13. Extensiones: hechas y posibles")
 T(["Extensión", "Qué aporta", "Esfuerzo"],
-  [["Intervalos RR como segunda entrada de la CNN", "**Ya implementado** (`--rr`); en la pasada rápida sube el macro-F1 de referencia de 0.46 a 0.62 y la sensibilidad de S de 0.08 a 0.53. Pendiente: confirmarlo con 3 semillas", "Hecho"],
+  [["Intervalos RR como segunda entrada de la CNN", "**Hecho** (`--rr`): mejora sobre todo la clase S (sensibilidad 0.26 de media en la corrida final, frente a 0.08 sin RR en la pasada rápida)", "Hecho"],
    ["Entrenar la CNN con latidos que han pasado por el enlace (a varios Eb/N0)", "Responde a '¿se recupera la fiabilidad si el modelo conoce el canal?'", "Medio (hay que reservar tiempo de cómputo)"],
-   ["Protección desigual de errores: más redundancia para los bits altos", "Ataca directamente el mecanismo identificado en 7.2", "Medio-alto"],
-   ["Mitigación en el receptor: filtro de mediana o recorte de valores fuera del rango fisiológico antes del z-score", "Contrasta la hipótesis H4", "Bajo"],
+   ["Protección desigual de errores: código solo en los 4 bits altos", "**Hecho** (`mejoras.UEPLink`): 86-87 % de la ganancia del código completo con un 32 % menos de bits (10.3)", "Hecho"],
+   ["Mitigación en el receptor: filtro de mediana antes del z-score", "**Hecho** (`mejoras.mitigar`): confirma H4; baja el umbral sin código un 41 % (AWGN) y un 52 % (Rayleigh) (10.3)", "Hecho"],
    ["Estimación de canal con símbolos piloto (mínimos cuadrados) en lugar de CSI perfecta", "Elimina el supuesto más optimista", "Alto"],
    ["Filtros causales y detector QRS propio (`use_detector=True`)", "Más realismo en el dispositivo", "Bajo"],
    ["Test de permutación y curva de aprendizaje (Tema 4)", "Muestra rigor metodológico", "Bajo"],
    ["PCA/UMAP de latidos para visualizar las clases (Temas 3 y 5)", "Figura atractiva y conecta con el temario", "Bajo"]],
   w=[0.38, 0.4, 0.22], small=True)
-P("Todas son **ideas no ejecutadas**: no hay resultados de ellas. Elegid como mucho una o dos y hacedlas bien.")
+P("Las marcadas como **hechas** tienen sus resultados en la sección 10. El resto son **ideas no ejecutadas**: no hay resultados de ellas.")
 
 # ======================================================================= 14
 H1("14. Referencias y fuentes consultadas")
@@ -525,7 +585,7 @@ UL(["Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database. IEEE Eng 
     "Paquete wfdb para Python: https://wfdb.readthedocs.io/ (funciones rdrecord, rdann, dl_database).",
     "BER de BPSK en AWGN y Rayleigh: derivación en arXiv 2406.16548 y texto de Deergha Rao, Channel Coding Techniques for Wireless Communications (cap. 2); BER de OFDM en canal Rayleigh con BPSK: https://dsplog.com/2008/08/26/ofdm-rayleigh-channel-ber-bpsk/",
     "Código convolucional K=7 con generadores (171,133) en sistemas OFDM tipo IEEE 802.11: dsplog.com (enlace anterior) y Stanford, Turbo code for OFDM packet transmission (nova.stanford.edu/people/pdf/turbo.pdf)."])
-P("Los resultados marcados [SIMULADO] salen del código de la carpeta `proyecto_ecg_ofdm` y son reproducibles. Los marcados [PENDIENTE] no existen aún.")
+P("Los resultados marcados [SIMULADO] salen del código de este repositorio y son reproducibles. En esta versión no queda ningún resultado [PENDIENTE].")
 PB()
 
 # ======================================================================= 15
