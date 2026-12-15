@@ -4,6 +4,8 @@ Este documento está escrito para que una IA (o una persona) que recibe el repos
 
 Fecha del traspaso: 7 de diciembre de 2026.
 
+> **Actualización (15 de diciembre de 2026): el proyecto está terminado.** Ya están hechas la corrida final (3 semillas, `results/final/`), las mejoras (mitigación en el receptor y UEP, `mejoras.py`), la memoria (`Memoria.ipynb`) y la presentación (`docs/presentacion/`). Las secciones 3 y 4 de este documento describen el estado al 7 de diciembre y la pasada rápida; las cifras definitivas están en el README (secciones «Resultados en un vistazo» y 8) y en la memoria.
+
 ## 1. Qué hay que entregar y para quién
 
 Proyecto en pareja de la asignatura **Inteligencia Artificial aplicada a Comunicaciones y Señales Biomédicas** (ingeniería de telecomunicación, España). Hay que **presentarlo y defenderlo**: los dos alumnos deben poder explicar todo, incluida la parte del otro. Idioma de trabajo: **español**.
