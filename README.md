@@ -26,6 +26,7 @@ Umbral de fiabilidad (menor Eb/N0 con el que el macro-F1 de la CNN no cae más d
 - Memoria: [`Memoria.ipynb`](Memoria.ipynb).
 - Presentación: [`docs/presentacion/Presentacion_ECG_OFDM.pdf`](docs/presentacion/Presentacion_ECG_OFDM.pdf), y la versión [`.pptx`](docs/presentacion/Presentacion_ECG_OFDM.pptx) con notas del orador.
 - Explicación por apartados para la defensa: [`docs/explicacion_por_apartados.md`](docs/explicacion_por_apartados.md).
+- Paquete de entrega (zip con la presentación, la memoria en HTML y en Jupyter, el código y los resultados): [`entrega/Entrega_ECG_OFDM.zip`](entrega/Entrega_ECG_OFDM.zip), con su [`LEEME_ENTREGA.md`](entrega/LEEME_ENTREGA.md).
 
 ---
 
@@ -85,6 +86,7 @@ Las clases son las de la norma AAMI EC57: **N** (normal), **S** (ectópico supra
 | `results/pasada_rapida/` | Pasada rápida: `con_rr/` y `sin_rr/`. |
 | `docs/` | Guía teórica (PDF y Word), `explicacion_por_apartados.md` y `presentacion/`. |
 | `figs/` | Figuras de la guía. |
+| `entrega/` | Paquete de entrega (`Entrega_ECG_OFDM.zip`) y su `LEEME_ENTREGA.md`. |
 | `CONTEXT_FOR_AI.md` | Notas de traspaso del proceso de desarrollo (decisiones y trampas conocidas). |
 
 ## 4. Instalación
